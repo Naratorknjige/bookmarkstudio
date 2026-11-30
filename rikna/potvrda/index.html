@@ -9,7 +9,8 @@
     Adresa se potvrđuje tek kad čovek dodirne dugme: neki mejl servisi (Outlook u
     firmama) sami otvore svaki link da provere da li je bezbedan, pa bi potvrda na
     samo otvaranje potrošila ključ pre nego što ga čovek iskoristi.
-    Server pri potvrdi vrati i prijavu; ova stranica je ne čuva i ne šalje nikome.
+    Server pri potvrdi vrati i prijavu. Na telefonu je stranica predaje samo Rikni
+    (link rikna://, deo posle #), da korisnik ne kuca lozinku; nigde je ne čuva.
   -->
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
@@ -97,9 +98,20 @@
               // Ključ je potrošen; sklanja se iz adrese da ne ostane u istoriji pregledača.
               history.replaceState(null, '', location.pathname);
               if (telefon) {
+                // Prijava ide Rikni posle #: aplikacija je pročita i korisnik ne kuca
+                // lozinku. Starija verzija aplikacije isti link samo otvori.
+                var otvori = document.getElementById('otvori');
+                if (telo.access_token && telo.refresh_token) {
+                  otvori.href = 'rikna://#access_token=' + encodeURIComponent(telo.access_token) +
+                    '&refresh_token=' + encodeURIComponent(telo.refresh_token);
+                }
                 document.getElementById('uspeh-tekst').textContent =
-                  'Tvoj nalog na Rikni je spreman. Vrati se u Riknu i prijavi se svojim mejlom i lozinkom.';
-                document.getElementById('otvori').hidden = false;
+                  'Tvoj nalog na Rikni je spreman. Ako se Rikna ne otvori sama, dodirni dugme. ' +
+                  'Ako te ne prijavi sama, prijavi se svojim mejlom i lozinkom.';
+                otvori.hidden = false;
+                pokazi('uspeh');
+                location.href = otvori.href;
+                return;
               }
               pokazi('uspeh');
             } else if (telo.error_code === 'otp_expired' || odgovor.status === 403) {
